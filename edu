@@ -1,0 +1,42 @@
+fetch("https://chatgpt.com/api/auth/session", {
+  method: "GET",
+  credentials: "include"
+})
+  .then(response => response.json())
+  .then(sessionData => {
+    const accessToken = sessionData.accessToken;
+
+    if (!accessToken) {
+      throw new Error("Không thể lấy được
+ accessToken");
+    }
+
+    console.log("Đã nhận được AccessToken, đang gửi yêu cầu mời...");
+
+    return fetch("https://chatgpt.com/backend-api/accounts/4fdf7f85-38d1-4eea-aeb9-f50939ffb9d8/invites/request", {
+      method: "POST",
+      headers: {
+        "accept": "*/*",
+        "accept-language": "en-US,en;q=0.9",
+        "authorization": `Bearer ${accessToken}`,
+        "cache-control": "no-cache",
+        "oai-language": "en-US",
+        "pragma": "no-cache",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin"
+      },
+      referrer: "https://chatgpt.com/k12-verification",
+      referrerPolicy: "strict-origin-when-cross-origin",
+      body: null,
+      mode: "cors",
+      credentials: "include"
+    });
+  })
+  .then(response => response.json())
+  .then(result => {
+    console.log("Yêu cầu mời thành công:", result);
+  })
+  .catch(error => {
+    console.error("Yêu cầu không thành công:", error);
+  });
